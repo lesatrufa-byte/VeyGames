@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG Fantasy Bot</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #D2691E;
+            --accent-color: #CD853F;
+            --dark-color: #3D2B1F;
+            --light-color: #F5DEB3;
+            --success-color: #228B22;
+            --danger-color: #8B0000;
+            --warning-color: #FFD700;
+            --info-color: #1E90FF;
+            --magic-color: #8A2BE2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cinzel', serif;
+            background: url('https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--light-color);
+            min-height: 100vh;
+            padding: 10px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
+            border-radius: 10px;
+            border: 2px solid var(--secondary-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-title {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: 2.5rem;
+            color: var(--warning-color);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-bottom: 5px;
+        }
+
+        .player-info {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(61, 43, 31, 0.8);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--accent-color);
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            text-align: center;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--light-color);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color), var(--warning-color));
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: rgba(61, 43, 31, 0.8);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--accent-color);
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            border-right: 1px solid var(--accent-color);
+            min-width: 100px;
+        }
+
+        .nav-tab:last-child {
+            border-right: none;
+        }
+
+        .nav-tab.active {
+            background: var(--primary-color);
+            color: var(--warning-color);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: rgba(139, 69, 19, 0.5);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(61, 43, 31, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--accent-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            min-height: 400px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section-title {
+            font-family: 'MedievalSharp', cursive;
+            font-size: 1.5rem;
+            color: var(--warning-color);
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 8px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-card {
+            background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--accent-color);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .action-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .action-card.disabled:hover {
+            transform: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
+        }
+
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--warning-color);
+        }
+
+        .action-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .action-desc {
+            font-size: 0.8rem;
+            color: var(--light-color);
+            opacity: 0.8;
+        }
+
+        .cooldown {
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: var(--danger-color);
+        }
+
+        .energy-cost {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--magic-color);
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .inventory-item {
+            background: rgba(210, 105, 30, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid var(--accent-color);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .inventory-item:hover {
+            background: rgba(210, 105, 30, 0.4);
+        }
+
+        .item-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            color: var(--warning-color);
+        }
+
+        .item-count {
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .item-rarity {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .rarity-common { background: #808080; }
+        .rarity-uncommon { background: #228B22; }
+        .rarity-rare { background: #1E90FF; }
+        .rarity-epic { background: #8A2BE2; }
+        .rarity-legendary { background: #FFD700; color: #000; }
+
+        .crafting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(61, 43, 31, 0.8);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--accent-color);
+        }
+
+        .craft-info {
+            flex: 1;
+        }
+
+        .craft-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .craft-requirements {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+        }
+
+        .craft-button {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .craft-button:hover {
+            background: #1f7a1f;
+        }
+
+        .craft-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .pvp-player {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(61, 43, 31, 0.8);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--accent-color);
+        }
+
+        .player-details {
+            flex: 1;
+        }
+
+        .player-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .player-level {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+        }
+
+        .attack-button {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .attack-button:hover {
+            background: #a00;
+        }
+
+        .admin-panel {
+            background: rgba(139, 0, 0, 0.2);
+            border: 2px solid var(--danger-color);
+        }
+
+        .admin-section {
+            margin-bottom: 20px;
+        }
+
+        .admin-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--accent-color);
+            background: rgba(61, 43, 31, 0.8);
+            color: var(--light-color);
+            font-family: 'Cinzel', serif;
+        }
+
+        .admin-button {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .admin-button:hover {
+            background: #a00;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .skill-item {
+            background: rgba(61, 43, 31, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--accent-color);
+        }
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .skill-name {
+            font-weight: bold;
+        }
+
+        .skill-level {
+            color: var(--warning-color);
+        }
+
+        .skill-bar {
+            height: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 5px;
+        }
+
+        .upgrade-button {
+            background: var(--info-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .upgrade-button:hover {
+            background: #1a7ad9;
+        }
+
+        .upgrade-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .guild-section {
+            background: rgba(61, 43, 31, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--accent-color);
+        }
+
+        .guild-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .guild-members {
+            margin-top: 15px;
+        }
+
+        .guild-member {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid var(--accent-color);
+        }
+
+        .join-guild-button {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .join-guild-button:hover {
+            background: #1f7a1f;
+        }
+
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(61, 43, 31, 0.8);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--accent-color);
+        }
+
+        .market-info {
+            flex: 1;
+        }
+
+        .market-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .market-price {
+            font-size: 0.8rem;
+            color: var(--warning-color);
+        }
+
+        .buy-button {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+        }
+
+        .buy-button:hover {
+            background: #1f7a1f;
+        }
+
+        .buy-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success-color);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.5s;
+            max-width: 300px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
+            border-radius: 10px;
+            padding: 20px;
+            width: 90%;
+            max-width: 500px;
+            border: 2px solid var(--secondary-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+            text-align: center;
+        }
+
+        .modal-title {
+            font-family: 'MedievalSharp', cursive;
+            font-size: 1.8rem;
+            color: var(--warning-color);
+            margin-bottom: 15px;
+        }
+
+        .modal-text {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .modal-button {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .modal-button:hover {
+            background: var(--accent-color);
+        }
+
+        .modal-button.primary {
+            background: var(--success-color);
+        }
+
+        .modal-button.danger {
+            background: var(--danger-color);
+        }
+
+        .login-form {
+            max-width: 400px;
+            margin: 50px auto;
+            background: rgba(61, 43, 31, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid var(--secondary-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-title {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: 2.2rem;
+            color: var(--warning-color);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid var(--accent-color);
+            background: rgba(41, 29, 19, 0.8);
+            color: var(--light-color);
+            font-family: 'Cinzel', serif;
+        }
+
+        .login-button {
+            width: 100%;
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .login-button:hover {
+            background: #1f7a1f;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .register-link a {
+            color: var(--warning-color);
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(61, 43, 31, 0.8);
+            border-radius: 8px;
+            border: 1px solid var(--accent-color);
+            font-size: 0.8rem;
+            color: var(--accent-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            background: rgba(210, 105, 30, 0.2);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--warning-color);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 600px) {
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .inventory-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-title {
+                font-size: 2rem;
+            }
+            
+            .player-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .info-item {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Уведомление -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Модальное окно -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-title" class="modal-title">Заголовок</h2>
+            <p id="modal-text" class="modal-text">Текст модального окна</p>
+            <div class="modal-buttons">
+                <button id="modal-button-ok" class="modal-button primary">OK</button>
+                <button id="modal-button-cancel" class="modal-button">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран входа -->
+    <div id="login-screen" class="login-form">
+        <h1 class="login-title">RPG Fantasy</h1>
+        <div class="form-group">
+            <label class="form-label">Имя пользователя</label>
+            <input type="text" id="username" class="form-input" placeholder="Введите имя">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Пароль</label>
+            <input type="password" id="password" class="form-input" placeholder="Введите пароль">
+        </div>
+        <button id="login-button" class="login-button">Войти в игру</button>
+        <div class="register-link">
+            Нет аккаунта? <a href="#" id="register-link">Зарегистрируйтесь</a> в боте Telegram!
+        </div>
+    </div>
+
+    <!-- Основной интерфейс игры -->
+    <div id="game-screen" class="container" style="display: none;">
+        <div class="header">
+            <h1 class="game-title">RPG Fantasy</h1>
+            <p>Эпическое приключение ждет!</p>
+        </div>
+
+        <div class="player-info">
+            <div class="info-item">
+                <div class="info-label">Игрок</div>
+                <div id="player-name" class="info-value">Герой</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Уровень</div>
+                <div id="player-level" class="info-value">1</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Здоровье</div>
+                <div id="player-health" class="info-value">100/100</div>
+                <div class="progress-bar">
+                    <div id="health-bar" class="progress-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Энергия</div>
+                <div id="player-energy" class="info-value">100/100</div>
+                <div class="progress-bar">
+                    <div id="energy-bar" class="progress-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Опыт</div>
+                <div id="player-exp" class="info-value">0/100</div>
+                <div class="progress-bar">
+                    <div id="exp-bar" class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Золото</div>
+                <div id="player-gold" class="info-value">50</div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="actions">Действия</div>
+            <div class="nav-tab" data-tab="inventory">Инвентарь</div>
+            <div class="nav-tab" data-tab="crafting">Крафт</div>
+            <div class="nav-tab" data-tab="skills">Навыки</div>
+            <div class="nav-tab" data-tab="pvp">PvP Арена</div>
+            <div class="nav-tab" data-tab="market">Рынок</div>
+            <div class="nav-tab" data-tab="guild">Гильдия</div>
+            <div class="nav-tab" data-tab="admin">Админ</div>
+        </div>
+
+        <!-- Вкладка Действия -->
+        <div id="actions-tab" class="tab-content active">
+            <h2 class="section-title">Действия</h2>
+            <div class="action-grid">
+                <div class="action-card" data-action="hunt">
+                    <div class="energy-cost">10</div>
+                    <div class="action-icon">⚔️</div>
+                    <div class="action-name">Охота</div>
+                    <div class="action-desc">Охотиться на монстров для получения опыта и золота</div>
+                    <div class="cooldown" id="hunt-cooldown"></div>
+                </div>
+                <div class="action-card" data-action="mine">
+                    <div class="energy-cost">8</div>
+                    <div class="action-icon">⛏️</div>
+                    <div class="action-name">Добыча руды</div>
+                    <div class="action-desc">Добывать руду для крафта</div>
+                    <div class="cooldown" id="mine-cooldown"></div>
+                </div>
+                <div class="action-card" data-action="fish">
+                    <div class="energy-cost">7</div>
+                    <div class="action-icon">🎣</div>
+                    <div class="action-name">Рыбалка</div>
+                    <div class="action-desc">Ловить рыбу для приготовления еды</div>
+                    <div class="cooldown" id="fish-cooldown"></div>
+                </div>
+                <div class="action-card" data-action="train">
+                    <div class="energy-cost">15</div>
+                    <div class="action-icon">💪</div>
+                    <div class="action-name">Тренировка</div>
+                    <div class="action-desc">Увеличить характеристики</div>
+                    <div class="cooldown" id="train-cooldown"></div>
+                </div>
+                <div class="action-card" data-action="quest">
+                    <div class="energy-cost">20</div>
+                    <div class="action-icon">📜</div>
+                    <div class="action-name">Задание</div>
+                    <div class="action-desc">Выполнить задание для награды</div>
+                    <div class="cooldown" id="quest-cooldown"></div>
+                </div>
+                <div class="action-card" data-action="bonus">
+                    <div class="energy-cost">0</div>
+                    <div class="action-icon">🎁</div>
+                    <div class="action-name">Ежедневный бонус</div>
+                    <div class="action-desc">Получить ежедневную награду</div>
+                    <div class="cooldown" id="bonus-cooldown"></div>
+                </div>
+                <div class="action-card" data-action="dungeon">
+                    <div class="energy-cost">25</div>
+                    <div class="action-icon">🏰</div>
+                    <div class="action-name">Подземелье</div>
+                    <div class="action-desc">Исследовать подземелье для редких наград</div>
+                    <div class="cooldown" id="dungeon-cooldown"></div>
+                </div>
+                <div class="action-card" data-action="rest">
+                    <div class="energy-cost">-30</div>
+                    <div class="action-icon">🛌</div>
+                    <div class="action-name">Отдых</div>
+                    <div class="action-desc">Восстановить здоровье и энергию</div>
+                    <div class="cooldown" id="rest-cooldown"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка Инвентарь -->
+        <div id="inventory-tab" class="tab-content">
+            <h2 class="section-title">Инвентарь</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="total-items">0</div>
+                    <div class="stat-label">Всего предметов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="inventory-value">0</div>
+                    <div class="stat-label">Стоимость инвентаря</div>
+                </div>
+            </div>
+            <div class="inventory-grid">
+                <!-- Инвентарь будет заполняться динамически -->
+            </div>
+        </div>
+
+        <!-- Вкладка Крафт -->
+        <div id="crafting-tab" class="tab-content">
+            <h2 class="section-title">Крафт</h2>
+            <div class="crafting-item">
+                <div class="craft-info">
+                    <div class="craft-name">Простое зелье</div>
+                    <div class="craft-requirements">Требуется: 2 мяса, 1 рыба</div>
+                </div>
+                <button class="craft-button" data-craft="potion">Создать</button>
+            </div>
+            <div class="crafting-item">
+                <div class="craft-info">
+                    <div class="craft-name">Деревянный меч</div>
+                    <div class="craft-requirements">Требуется: 5 руды, 2 мяса</div>
+                </div>
+                <button class="craft-button" data-craft="sword">Создать</button>
+            </div>
+            <div class="crafting-item">
+                <div class="craft-info">
+                    <div class="craft-name">Кожаная броня</div>
+                    <div class="craft-requirements">Требуется: 10 мяса, 5 рыбы</div>
+                </div>
+                <button class="craft-button" data-craft="armor">Создать</button>
+            </div>
+            <div class="crafting-item">
+                <div class="craft-info">
+                    <div class="craft-name">Улучшенное зелье</div>
+                    <div class="craft-requirements">Требуется: 1 простое зелье, 5 руды</div>
+                </div>
+                <button class="craft-button" data-craft="super-potion">Создать</button>
+            </div>
+            <div class="crafting-item">
+                <div class="craft-info">
+                    <div class="craft-name">Стальной меч</div>
+                    <div class="craft-requirements">Требуется: 15 руды, 3 деревянных меча</div>
+                </div>
+                <button class="craft-button" data-craft="steel-sword">Создать</button>
+            </div>
+            <div class="crafting-item">
+                <div class="craft-info">
+                    <div class="craft-name">Магический амулет</div>
+                    <div class="craft-requirements">Требуется: 5 улучшенных зелий, 10 руды</div>
+                </div>
+                <button class="craft-button" data-craft="amulet">Создать</button>
+            </div>
+        </div>
+
+        <!-- Вкладка Навыки -->
+        <div id="skills-tab" class="tab-content">
+            <h2 class="section-title">Навыки</h2>
+            <div class="skills-grid">
+                <div class="skill-item">
+                    <div class="skill-header">
+                        <div class="skill-name">Сила</div>
+                        <div class="skill-level">Ур. <span id="strength-level">1</span></div>
+                    </div>
+                    <div class="skill-bar">
+                        <div id="strength-bar" class="skill-fill" style="width: 0%"></div>
+                    </div>
+                    <button class="upgrade-button" data-skill="strength">Улучшить (50 золота)</button>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header">
+                        <div class="skill-name">Ловкость</div>
+                        <div class="skill-level">Ур. <span id="agility-level">1</span></div>
+                    </div>
+                    <div class="skill-bar">
+                        <div id="agility-bar" class="skill-fill" style="width: 0%"></div>
+                    </div>
+                    <button class="upgrade-button" data-skill="agility">Улучшить (50 золота)</button>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header">
+                        <div class="skill-name">Интеллект</div>
+                        <div class="skill-level">Ур. <span id="intelligence-level">1</span></div>
+                    </div>
+                    <div class="skill-bar">
+                        <div id="intelligence-bar" class="skill-fill" style="width: 0%"></div>
+                    </div>
+                    <button class="upgrade-button" data-skill="intelligence">Улучшить (50 золота)</button>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header">
+                        <div class="skill-name">Выносливость</div>
+                        <div class="skill-level">Ур. <span id="stamina-level">1</span></div>
+                    </div>
+                    <div class="skill-bar">
+                        <div id="stamina-bar" class="skill-fill" style="width: 0%"></div>
+                    </div>
+                    <button class="upgrade-button" data-skill="stamina">Улучшить (50 золота)</button>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header">
+                        <div class="skill-name">Удача</div>
+                        <div class="skill-level">Ур. <span id="luck-level">1</span></div>
+                    </div>
+                    <div class="skill-bar">
+                        <div id="luck-bar" class="skill-fill" style="width: 0%"></div>
+                    </div>
+                    <button class="upgrade-button" data-skill="luck">Улучшить (50 золота)</button>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-header">
+                        <div class="skill-name">Крафт</div>
+                        <div class="skill-level">Ур. <span id="crafting-level">1</span></div>
+                    </div>
+                    <div class="skill-bar">
+                        <div id="crafting-bar" class="skill-fill" style="width: 0%"></div>
+                    </div>
+                    <button class="upgrade-button" data-skill="crafting">Улучшить (50 золота)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка PvP Арена -->
+        <div id="pvp-tab" class="tab-content">
+            <h2 class="section-title">PvP Арена</h2>
+            <div class="pvp-player">
+                <div class="player-details">
+                    <div class="player-name">Соперник 1</div>
+                    <div class="player-level">Уровень: 3</div>
+                </div>
+                <button class="attack-button" data-opponent="1">Атаковать</button>
+            </div>
+            <div class="pvp-player">
+                <div class="player-details">
+                    <div class="player-name">Соперник 2</div>
+                    <div class="player-level">Уровень: 5</div>
+                </div>
+                <button class="attack-button" data-opponent="2">Атаковать</button>
+            </div>
+            <div class="pvp-player">
+                <div class="player-details">
+                    <div class="player-name">Соперник 3</div>
+                    <div class="player-level">Уровень: 7</div>
+                </div>
+                <button class="attack-button" data-opponent="3">Атаковать</button>
+            </div>
+            <div class="pvp-player">
+                <div class="player-details">
+                    <div class="player-name">Соперник 4</div>
+                    <div class="player-level">Уровень: 10</div>
+                </div>
+                <button class="attack-button" data-opponent="4">Атаковать</button>
+            </div>
+            <div class="pvp-player">
+                <div class="player-details">
+                    <div class="player-name">Соперник 5</div>
+                    <div class="player-level">Уровень: 15</div>
+                </div>
+                <button class="attack-button" data-opponent="5">Атаковать</button>
+            </div>
+        </div>
+
+        <!-- Вкладка Рынок -->
+        <div id="market-tab" class="tab-content">
+            <h2 class="section-title">Рынок</h2>
+            <div class="market-item">
+                <div class="market-info">
+                    <div class="market-name">Мясо</div>
+                    <div class="market-price">Цена: 5 золота</div>
+                </div>
+                <button class="buy-button" data-item="meat">Купить</button>
+            </div>
+            <div class="market-item">
+                <div class="market-info">
+                    <div class="market-name">Руда</div>
+                    <div class="market-price">Цена: 3 золота</div>
+                </div>
+                <button class="buy-button" data-item="ore">Купить</button>
+            </div>
+            <div class="market-item">
+                <div class="market-info">
+                    <div class="market-name">Рыба</div>
+                    <div class="market-price">Цена: 4 золота</div>
+                </div>
+                <button class="buy-button" data-item="fish">Купить</button>
+            </div>
+            <div class="market-item">
+                <div class="market-info">
+                    <div class="market-name">Простое зелье</div>
+                    <div class="market-price">Цена: 20 золота</div>
+                </div>
+                <button class="buy-button" data-item="potion">Купить</button>
+            </div>
+            <div class="market-item">
+                <div class="market-info">
+                    <div class="market-name">Деревянный меч</div>
+                    <div class="market-price">Цена: 50 золота</div>
+                </div>
+                <button class="buy-button" data-item="wooden-sword">Купить</button>
+            </div>
+            <div class="market-item">
+                <div class="market-info">
+                    <div class="market-name">Кожаная броня</div>
+                    <div class="market-price">Цена: 80 золота</div>
+                </div>
+                <button class="buy-button" data-item="leather-armor">Купить</button>
+            </div>
+        </div>
+
+        <!-- Вкладка Гильдия -->
+        <div id="guild-tab" class="tab-content">
+            <h2 class="section-title">Гильдия</h2>
+            <div class="guild-section">
+                <div class="guild-info">
+                    <div>
+                        <div>Название: <span id="guild-name">Не в гильдии</span></div>
+                        <div>Уровень: <span id="guild-level">-</span></div>
+                    </div>
+                    <div>
+                        <div>Участников: <span id="guild-members-count">-</span></div>
+                        <div>Рейтинг: <span id="guild-rating">-</span></div>
+                    </div>
+                </div>
+                <button class="join-guild-button" id="join-guild-button">Вступить в гильдию</button>
+            </div>
+            <div class="guild-members">
+                <h3>Участники гильдии</h3>
+                <div id="guild-members-list">
+                    <!-- Список участников будет заполняться динамически -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка Админ -->
+        <div id="admin-tab" class="tab-content admin-panel">
+            <h2 class="section-title">Админ Панель</h2>
+            <div class="admin-section">
+                <h3>Управление игроком</h3>
+                <input type="number" id="admin-gold" class="admin-input" placeholder="Количество золота">
+                <button class="admin-button" id="add-gold-button">Добавить золото</button>
+                <input type="number" id="admin-exp" class="admin-input" placeholder="Количество опыта">
+                <button class="admin-button" id="add-exp-button">Добавить опыт</button>
+                <input type="number" id="admin-level" class="admin-input" placeholder="Уровень">
+                <button class="admin-button" id="set-level-button">Установить уровень</button>
+            </div>
+            <div class="admin-section">
+                <h3>Управление предметами</h3>
+                <select id="admin-item" class="admin-input">
+                    <option value="meat">Мясо</option>
+                    <option value="ore">Руда</option>
+                    <option value="fish">Рыба</option>
+                    <option value="potion">Простое зелье</option>
+                    <option value="wooden-sword">Деревянный меч</option>
+                    <option value="leather-armor">Кожаная броня</option>
+                </select>
+                <input type="number" id="admin-item-count" class="admin-input" placeholder="Количество">
+                <button class="admin-button" id="add-item-button">Добавить предмет</button>
+            </div>
+            <div class="admin-section">
+                <h3>Сброс игры</h3>
+                <button class="admin-button danger" id="reset-game-button">Сбросить игру</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            RPG Fantasy Bot | Разработчик: @VeyKap | Версия 2.0
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Игровые данные
+        let gameData = {
+            player: {
+                name: "Герой",
+                level: 1,
+                exp: 0,
+                expToNextLevel: 100,
+                health: 100,
+                maxHealth: 100,
+                energy: 100,
+                maxEnergy: 100,
+                gold: 50,
+                skills: {
+                    strength: { level: 1, exp: 0, expToNextLevel: 100 },
+                    agility: { level: 1, exp: 0, expToNextLevel: 100 },
+                    intelligence: { level: 1, exp: 0, expToNextLevel: 100 },
+                    stamina: { level: 1, exp: 0, expToNextLevel: 100 },
+                    luck: { level: 1, exp: 0, expToNextLevel: 100 },
+                    crafting: { level: 1, exp: 0, expToNextLevel: 100 }
+                },
+                inventory: {
+                    meat: { name: "Мясо", count: 0, rarity: "common" },
+                    ore: { name: "Руда", count: 0, rarity: "common" },
+                    fish: { name: "Рыба", count: 0, rarity: "common" },
+                    potion: { name: "Простое зелье", count: 0, rarity: "uncommon" },
+                    "wooden-sword": { name: "Деревянный меч", count: 0, rarity: "uncommon" },
+                    "leather-armor": { name: "Кожаная броня", count: 0, rarity: "rare" }
+                },
+                cooldowns: {
+                    hunt: 0,
+                    mine: 0,
+                    fish: 0,
+                    train: 0,
+                    quest: 0,
+                    bonus: 0,
+                    dungeon: 0,
+                    rest: 0
+                },
+                lastBonusDate: null,
+                guild: null
+            },
+            settings: {
+                adminMode: false
+            }
+        };
+
+        // Функция для отправки данных в бот
+        async function sendDataToBot(data) {
+            if (window.Telegram && window.Telegram.WebApp) {
+                try {
+                    // Отправляем данные через WebApp
+                    window.Telegram.WebApp.sendData(JSON.stringify(data));
+                    return true;
+                } catch (error) {
+                    console.error('Ошибка отправки данных в бот:', error);
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        // Функция для сохранения игры
+        function saveGameToBot() {
+            const saveData = {
+                type: "save_game",
+                game_data: gameData,
+                timestamp: Date.now()
+            };
+            
+            sendDataToBot(saveData);
+        }
+
+        // Загрузка данных из localStorage
+        function loadGameData() {
+            const savedData = localStorage.getItem('rpgFantasyData');
+            if (savedData) {
+                const parsedData = JSON.parse(savedData);
+                gameData.player = { ...gameData.player, ...parsedData.player };
+                gameData.settings = { ...gameData.settings, ...parsedData.settings };
+            }
+        }
+
+        // Сохранение данных в localStorage
+        function saveGameData() {
+            localStorage.setItem('rpgFantasyData', JSON.stringify(gameData));
+            // Автоматически сохраняем в бот при каждом сохранении
+            saveGameToBot();
+        }
+
+        // Функция для загрузки данных из бота
+        async function loadGameFromBot() {
+            // Если мы в Telegram WebApp, пытаемся получить данные из бота
+            if (window.Telegram && window.Telegram.WebApp) {
+                try {
+                    // В реальном приложении здесь был бы запрос к API бота
+                    // Для демонстрации используем localStorage как fallback
+                    loadGameData();
+                } catch (error) {
+                    console.error('Ошибка загрузки данных из бота:', error);
+                    loadGameData();
+                }
+            } else {
+                loadGameData();
+            }
+        }
+
+        // Показать уведомление
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            notification.style.background = type === 'success' ? 'var(--success-color)' : 
+                                           type === 'error' ? 'var(--danger-color)' : 
+                                           type === 'warning' ? 'var(--warning-color)' : 
+                                           'var(--info-color)';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Показать модальное окно
+        function showModal(title, text, onConfirm = null, onCancel = null) {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalText = document.getElementById('modal-text');
+            const modalButtonOk = document.getElementById('modal-button-ok');
+            const modalButtonCancel = document.getElementById('modal-button-cancel');
+            
+            modalTitle.textContent = title;
+            modalText.textContent = text;
+            modal.style.display = 'flex';
+            
+            modalButtonOk.onclick = function() {
+                modal.style.display = 'none';
+                if (onConfirm) onConfirm();
+            };
+            
+            modalButtonCancel.onclick = function() {
+                modal.style.display = 'none';
+                if (onCancel) onCancel();
+            };
+        }
+
+        // Обновление интерфейса игрока
+        function updatePlayerUI() {
+            const player = gameData.player;
+            
+            document.getElementById('player-name').textContent = player.name;
+            document.getElementById('player-level').textContent = player.level;
+            document.getElementById('player-health').textContent = `${player.health}/${player.maxHealth}`;
+            document.getElementById('player-energy').textContent = `${player.energy}/${player.maxEnergy}`;
+            document.getElementById('player-exp').textContent = `${player.exp}/${player.expToNextLevel}`;
+            document.getElementById('player-gold').textContent = player.gold;
+            
+            document.getElementById('health-bar').style.width = `${(player.health / player.maxHealth) * 100}%`;
+            document.getElementById('energy-bar').style.width = `${(player.energy / player.maxEnergy) * 100}%`;
+            document.getElementById('exp-bar').style.width = `${(player.exp / player.expToNextLevel) * 100}%`;
+            
+            // Обновление навыков
+            for (const skill in player.skills) {
+                const skillData = player.skills[skill];
+                document.getElementById(`${skill}-level`).textContent = skillData.level;
+                document.getElementById(`${skill}-bar`).style.width = `${(skillData.exp / skillData.expToNextLevel) * 100}%`;
+            }
+            
+            // Обновление инвентаря
+            updateInventoryUI();
+            
+            // Обновление кд
+            updateCooldowns();
+        }
+
+        // Обновление инвентаря
+        function updateInventoryUI() {
+            const inventoryGrid = document.querySelector('.inventory-grid');
+            inventoryGrid.innerHTML = '';
+            
+            let totalItems = 0;
+            let inventoryValue = 0;
+            
+            for (const itemKey in gameData.player.inventory) {
+                const item = gameData.player.inventory[itemKey];
+                if (item.count > 0) {
+                    totalItems += item.count;
+                    inventoryValue += getItemValue(itemKey) * item.count;
+                    
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'inventory-item';
+                    itemElement.innerHTML = `
+                        <div class="item-icon">${getItemIcon(itemKey)}</div>
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-count">${item.count}</div>
+                        <div class="item-rarity rarity-${item.rarity}">${getRarityText(item.rarity)}</div>
+                    `;
+                    inventoryGrid.appendChild(itemElement);
+                }
+            }
+            
+            document.getElementById('total-items').textContent = totalItems;
+            document.getElementById('inventory-value').textContent = inventoryValue;
+        }
+
+        // Получить иконку предмета
+        function getItemIcon(itemKey) {
+            const icons = {
+                meat: '🍖',
+                ore: '⛏️',
+                fish: '🐟',
+                potion: '🧪',
+                'wooden-sword': '⚔️',
+                'leather-armor': '🛡️'
+            };
+            return icons[itemKey] || '📦';
+        }
+
+        // Получить стоимость предмета
+        function getItemValue(itemKey) {
+            const values = {
+                meat: 5,
+                ore: 3,
+                fish: 4,
+                potion: 20,
+                'wooden-sword': 50,
+                'leather-armor': 80
+            };
+            return values[itemKey] || 0;
+        }
+
+        // Получить текст редкости
+        function getRarityText(rarity) {
+            const texts = {
+                common: 'Обычный',
+                uncommon: 'Необычный',
+                rare: 'Редкий',
+                epic: 'Эпический',
+                legendary: 'Легендарный'
+            };
+            return texts[rarity] || 'Обычный';
+        }
+
+        // Обновление кд
+        function updateCooldowns() {
+            const now = Date.now();
+            for (const action in gameData.player.cooldowns) {
+                const cooldownElement = document.getElementById(`${action}-cooldown`);
+                if (cooldownElement) {
+                    const remaining = gameData.player.cooldowns[action] - now;
+                    if (remaining > 0) {
+                        const seconds = Math.ceil(remaining / 1000);
+                        cooldownElement.textContent = `${seconds}с`;
+                    } else {
+                        cooldownElement.textContent = '';
+                    }
+                }
+            }
+        }
+
+        // Проверка доступности действия
+        function isActionAvailable(action) {
+            const now = Date.now();
+            return gameData.player.cooldowns[action] <= now;
+        }
+
+        // Получить стоимость действия
+        function getActionCost(action) {
+            const costs = {
+                hunt: 10,
+                mine: 8,
+                fish: 7,
+                train: 15,
+                quest: 20,
+                bonus: 0,
+                dungeon: 25,
+                rest: -30 // Отрицательное значение означает восстановление
+            };
+            return costs[action] || 0;
+        }
+
+        // Выполнить действие
+        function performAction(action) {
+            if (!isActionAvailable(action)) {
+                showNotification('Действие еще на перезарядке!', 'error');
+                return;
+            }
+            
+            const cost = getActionCost(action);
+            if (cost > 0 && gameData.player.energy < cost) {
+                showNotification('Недостаточно энергии!', 'error');
+                return;
+            }
+            
+            // Установка кд (5 минут для большинства действий)
+            const cooldownTime = action === 'bonus' ? 24 * 60 * 60 * 1000 : 5 * 60 * 1000;
+            gameData.player.cooldowns[action] = Date.now() + cooldownTime;
+            
+            // Расход энергии (или восстановление для отдыха)
+            if (cost > 0) {
+                gameData.player.energy -= cost;
+            } else if (cost < 0) {
+                gameData.player.energy = Math.min(gameData.player.maxEnergy, gameData.player.energy - cost);
+                gameData.player.health = Math.min(gameData.player.maxHealth, gameData.player.health + 20);
+            }
+            
+            // Обработка действий
+            let reward = {};
+            switch (action) {
+                case 'hunt':
+                    reward = { exp: 10, gold: 5, items: { meat: 1 } };
+                    break;
+                case 'mine':
+                    reward = { exp: 8, gold: 3, items: { ore: 1 } };
+                    break;
+                case 'fish':
+                    reward = { exp: 7, gold: 2, items: { fish: 1 } };
+                    break;
+                case 'train':
+                    reward = { exp: 15, gold: 0 };
+                    // Случайное увеличение навыка
+                    const skills = Object.keys(gameData.player.skills);
+                    const randomSkill = skills[Math.floor(Math.random() * skills.length)];
+                    gameData.player.skills[randomSkill].exp += 10;
+                    if (gameData.player.skills[randomSkill].exp >= gameData.player.skills[randomSkill].expToNextLevel) {
+                        gameData.player.skills[randomSkill].level++;
+                        gameData.player.skills[randomSkill].exp = 0;
+                        gameData.player.skills[randomSkill].expToNextLevel *= 1.5;
+                        showNotification(`Навык ${randomSkill} повышен до уровня ${gameData.player.skills[randomSkill].level}!`, 'success');
+                    }
+                    break;
+                case 'quest':
+                    reward = { exp: 25, gold: 15, items: { potion: 1 } };
+                    break;
+                case 'bonus':
+                    const today = new Date().toDateString();
+                    if (gameData.player.lastBonusDate !== today) {
+                        reward = { exp: 50, gold: 30, items: { 'wooden-sword': 1 } };
+                        gameData.player.lastBonusDate = today;
+                    } else {
+                        showNotification('Вы уже получали бонус сегодня!', 'error');
+                        return;
+                    }
+                    break;
+                case 'dungeon':
+                    reward = { exp: 40, gold: 25, items: { 'leather-armor': 1 } };
+                    break;
+                case 'rest':
+                    showNotification('Вы отдохнули и восстановили здоровье и энергию!', 'success');
+                    updatePlayerUI();
+                    saveGameData();
+                    return;
+            }
+            
+            // Применение награды
+            gameData.player.exp += reward.exp;
+            gameData.player.gold += reward.gold;
+            
+            if (reward.items) {
+                for (const item in reward.items) {
+                    if (gameData.player.inventory[item]) {
+                        gameData.player.inventory[item].count += reward.items[item];
+                    }
+                }
+            }
+            
+            // Проверка уровня
+            if (gameData.player.exp >= gameData.player.expToNextLevel) {
+                gameData.player.level++;
+                gameData.player.exp -= gameData.player.expToNextLevel;
+                gameData.player.expToNextLevel = Math.floor(gameData.player.expToNextLevel * 1.2);
+                gameData.player.maxHealth += 10;
+                gameData.player.health = gameData.player.maxHealth;
+                gameData.player.maxEnergy += 5;
+                gameData.player.energy = gameData.player.maxEnergy;
+                showNotification(`Поздравляем! Вы достигли уровня ${gameData.player.level}!`, 'success');
+            }
+            
+            showNotification(`Действие выполнено! Получено: ${reward.exp} опыта, ${reward.gold} золота`, 'success');
+            updatePlayerUI();
+            saveGameData();
+        }
+
+        // Крафт предмета
+        function craftItem(item) {
+            const recipes = {
+                potion: { meat: 2, fish: 1 },
+                sword: { ore: 5, meat: 2 },
+                armor: { meat: 10, fish: 5 },
+                'super-potion': { potion: 1, ore: 5 },
+                'steel-sword': { ore: 15, sword: 3 },
+                amulet: { 'super-potion': 5, ore: 10 }
+            };
+            
+            const recipe = recipes[item];
+            if (!recipe) {
+                showNotification('Рецепт не найден!', 'error');
+                return;
+            }
+            
+            // Проверка ингредиентов
+            for (const ingredient in recipe) {
+                if (!gameData.player.inventory[ingredient] || gameData.player.inventory[ingredient].count < recipe[ingredient]) {
+                    showNotification(`Недостаточно ${gameData.player.inventory[ingredient]?.name || ingredient}!`, 'error');
+                    return;
+                }
+            }
+            
+            // Расход ингредиентов
+            for (const ingredient in recipe) {
+                gameData.player.inventory[ingredient].count -= recipe[ingredient];
+            }
+            
+            // Создание предмета
+            const resultItems = {
+                potion: 'potion',
+                sword: 'wooden-sword',
+                armor: 'leather-armor',
+                'super-potion': 'potion', // Для простоты используем то же зелье
+                'steel-sword': 'wooden-sword', // Для простоты используем тот же меч
+                amulet: 'potion' // Для простоты используем зелье
+            };
+            
+            const resultItem = resultItems[item];
+            gameData.player.inventory[resultItem].count++;
+            
+            // Опыт за крафт
+            gameData.player.skills.crafting.exp += 15;
+            if (gameData.player.skills.crafting.exp >= gameData.player.skills.crafting.expToNextLevel) {
+                gameData.player.skills.crafting.level++;
+                gameData.player.skills.crafting.exp = 0;
+                gameData.player.skills.crafting.expToNextLevel *= 1.5;
+                showNotification(`Навык крафта повышен до уровня ${gameData.player.skills.crafting.level}!`, 'success');
+            }
+            
+            showNotification(`Предмет ${gameData.player.inventory[resultItem].name} создан!`, 'success');
+            updatePlayerUI();
+            saveGameData();
+        }
+
+        // Покупка предмета
+        function buyItem(item) {
+            const prices = {
+                meat: 5,
+                ore: 3,
+                fish: 4,
+                potion: 20,
+                'wooden-sword': 50,
+                'leather-armor': 80
+            };
+            
+            const price = prices[item];
+            if (!price) {
+                showNotification('Предмет не найден!', 'error');
+                return;
+            }
+            
+            if (gameData.player.gold < price) {
+                showNotification('Недостаточно золота!', 'error');
+                return;
+            }
+            
+            gameData.player.gold -= price;
+            gameData.player.inventory[item].count++;
+            
+            showNotification(`Предмет ${gameData.player.inventory[item].name} куплен!`, 'success');
+            updatePlayerUI();
+            saveGameData();
+        }
+
+        // Улучшение навыка
+        function upgradeSkill(skill) {
+            const cost = 50;
+            
+            if (gameData.player.gold < cost) {
+                showNotification('Недостаточно золота!', 'error');
+                return;
+            }
+            
+            gameData.player.gold -= cost;
+            gameData.player.skills[skill].level++;
+            
+            // Увеличение характеристик в зависимости от навыка
+            switch (skill) {
+                case 'strength':
+                    gameData.player.maxHealth += 5;
+                    break;
+                case 'stamina':
+                    gameData.player.maxEnergy += 5;
+                    break;
+            }
+            
+            showNotification(`Навык ${skill} повышен до уровня ${gameData.player.skills[skill].level}!`, 'success');
+            updatePlayerUI();
+            saveGameData();
+        }
+
+        // PvP бой
+        function pvpFight(opponentLevel) {
+            const playerLevel = gameData.player.level;
+            const playerStrength = gameData.player.skills.strength.level;
+            
+            // Шанс победы зависит от уровня и силы
+            const winChance = 0.5 + (playerLevel - opponentLevel) * 0.05 + (playerStrength - 1) * 0.02;
+            const win = Math.random() < winChance;
+            
+            if (win) {
+                const expGain = opponentLevel * 10;
+                const goldGain = opponentLevel * 5;
+                
+                gameData.player.exp += expGain;
+                gameData.player.gold += goldGain;
+                
+                showNotification(`Вы победили соперника уровня ${opponentLevel}! Получено: ${expGain} опыта, ${goldGain} золота`, 'success');
+            } else {
+                const healthLoss = Math.max(5, opponentLevel * 2);
+                gameData.player.health = Math.max(0, gameData.player.health - healthLoss);
+                
+                showNotification(`Вы проиграли сопернику уровня ${opponentLevel}. Потеряно здоровья: ${healthLoss}`, 'error');
+                
+                if (gameData.player.health <= 0) {
+                    showModal('Поражение', 'Вы были побеждены в бою! Ваше здоровье восстановлено.', () => {
+                        gameData.player.health = gameData.player.maxHealth;
+                        updatePlayerUI();
+                        saveGameData();
+                    });
+                }
+            }
+            
+            updatePlayerUI();
+            saveGameData();
+        }
+
+        // Вступление в гильдию
+        function joinGuild() {
+            if (gameData.player.guild) {
+                showNotification('Вы уже состоите в гильдии!', 'error');
+                return;
+            }
+            
+            const guildName = `Гильдия ${Math.floor(Math.random() * 1000)}`;
+            gameData.player.guild = {
+                name: guildName,
+                level: 1,
+                members: [gameData.player.name],
+                rating: 100
+            };
+            
+            showNotification(`Вы вступили в гильдию "${guildName}"!`, 'success');
+            updateGuildUI();
+            saveGameData();
+        }
+
+        // Обновление интерфейса гильдии
+        function updateGuildUI() {
+            const guild = gameData.player.guild;
+            
+            if (guild) {
+                document.getElementById('guild-name').textContent = guild.name;
+                document.getElementById('guild-level').textContent = guild.level;
+                document.getElementById('guild-members-count').textContent = guild.members.length;
+                document.getElementById('guild-rating').textContent = guild.rating;
+                
+                const membersList = document.getElementById('guild-members-list');
+                membersList.innerHTML = '';
+                
+                guild.members.forEach(member => {
+                    const memberElement = document.createElement('div');
+                    memberElement.className = 'guild-member';
+                    memberElement.innerHTML = `
+                        <div>${member}</div>
+                        <div>Уровень: ${member === gameData.player.name ? gameData.player.level : Math.floor(Math.random() * 10) + 1}</div>
+                    `;
+                    membersList.appendChild(memberElement);
+                });
+                
+                document.getElementById('join-guild-button').textContent = 'Покинуть гильдию';
+            } else {
+                document.getElementById('guild-name').textContent = 'Не в гильдии';
+                document.getElementById('guild-level').textContent = '-';
+                document.getElementById('guild-members-count').textContent = '-';
+                document.getElementById('guild-rating').textContent = '-';
+                document.getElementById('guild-members-list').innerHTML = '';
+                document.getElementById('join-guild-button').textContent = 'Вступить в гильдию';
+            }
+        }
+
+        // Админ функции
+        function addGold() {
+            const amount = parseInt(document.getElementById('admin-gold').value) || 0;
+            gameData.player.gold += amount;
+            showNotification(`Добавлено ${amount} золота!`, 'success');
+            updatePlayerUI();
+            saveGameData();
+        }
+
+        function addExp() {
+            const amount = parseInt(document.getElementById('admin-exp').value) || 0;
+            gameData.player.exp += amount;
+            
+            // Проверка уровня
+            while (gameData.player.exp >= gameData.player.expToNextLevel) {
+                gameData.player.level++;
+                gameData.player.exp -= gameData.player.expToNextLevel;
+                gameData.player.expToNextLevel = Math.floor(gameData.player.expToNextLevel * 1.2);
+                gameData.player.maxHealth += 10;
+                gameData.player.maxEnergy += 5;
+            }
+            
+            gameData.player.health = gameData.player.maxHealth;
+            gameData.player.energy = gameData.player.maxEnergy;
+            
+            showNotification(`Добавлено ${amount} опыта!`, 'success');
+            updatePlayerUI();
+            saveGameData();
+        }
+
+        function setLevel() {
+            const level = parseInt(document.getElementById('admin-level').value) || 1;
+            if (level < 1) level = 1;
+            if (level > 100) level = 100;
+            
+            gameData.player.level = level;
+            gameData.player.exp = 0;
+            gameData.player.expToNextLevel = 100;
+            
+            for (let i = 1; i < level; i++) {
+                gameData.player.expToNextLevel = Math.floor(gameData.player.expToNextLevel * 1.2);
+            }
+            
+            gameData.player.maxHealth = 100 + (level - 1) * 10;
+            gameData.player.maxEnergy = 100 + (level - 1) * 5;
+            gameData.player.health = gameData.player.maxHealth;
+            gameData.player.energy = gameData.player.maxEnergy;
+            
+            showNotification(`Уровень установлен на ${level}!`, 'success');
+            updatePlayerUI();
+            saveGameData();
+        }
+
+        function addItem() {
+            const item = document.getElementById('admin-item').value;
+            const count = parseInt(document.getElementById('admin-item-count').value) || 1;
+            
+            gameData.player.inventory[item].count += count;
+            showNotification(`Добавлено ${count} ${gameData.player.inventory[item].name}!`, 'success');
+            updatePlayerUI();
+            saveGameData();
+        }
+
+        function resetGame() {
+            showModal('Сброс игры', 'Вы уверены, что хотите сбросить всю игру? Это действие нельзя отменить.', () => {
+                localStorage.removeItem('rpgFantasyData');
+                location.reload();
+            });
+        }
+
+        // Инициализация игры
+        function initGame() {
+            loadGameFromBot();
+            
+            // Проверка, есть ли имя пользователя в Telegram Web App
+            if (tg.initDataUnsafe.user) {
+                gameData.player.name = tg.initDataUnsafe.user.first_name || 'Герой';
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'block';
+            } else {
+                // Если не в Telegram, показываем экран входа
+                document.getElementById('login-button').addEventListener('click', function() {
+                    const username = document.getElementById('username').value.trim();
+                    const password = document.getElementById('password').value.trim();
+                    
+                    if (username && password) {
+                        // В реальном приложении здесь была бы проверка с ботом
+                        gameData.player.name = username;
+                        document.getElementById('login-screen').style.display = 'none';
+                        document.getElementById('game-screen').style.display = 'block';
+                        updatePlayerUI();
+                        saveGameData();
+                    } else {
+                        showNotification('Введите имя пользователя и пароль!', 'error');
+                    }
+                });
+                
+                document.getElementById('register-link').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showNotification('Для регистрации перейдите в бот Telegram!', 'info');
+                });
+            }
+            
+            // Инициализация интерфейса
+            updatePlayerUI();
+            updateGuildUI();
+            
+            // Навигация по вкладкам
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Скрыть все вкладки
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Убрать активный класс со всех табов
+                    document.querySelectorAll('.nav-tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    
+                    // Показать выбранную вкладку
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    this.classList.add('active');
+                });
+            });
+            
+            // Обработчики действий
+            document.querySelectorAll('.action-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    if (this.classList.contains('disabled')) return;
+                    const action = this.getAttribute('data-action');
+                    performAction(action);
+                });
+            });
+            
+            // Обработчики крафта
+            document.querySelectorAll('.craft-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const item = this.getAttribute('data-craft');
+                    craftItem(item);
+                });
+            });
+            
+            // Обработчики покупки
+            document.querySelectorAll('.buy-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const item = this.getAttribute('data-item');
+                    buyItem(item);
+                });
+            });
+            
+            // Обработчики улучшения навыков
+            document.querySelectorAll('.upgrade-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const skill = this.getAttribute('data-skill');
+                    upgradeSkill(skill);
+                });
+            });
+            
+            // Обработчики PvP
+            document.querySelectorAll('.attack-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const opponent = parseInt(this.getAttribute('data-opponent'));
+                    const opponentLevel = opponent * 2 + 1; // Уровень соперника зависит от номера
+                    pvpFight(opponentLevel);
+                });
+            });
+            
+            // Обработчик вступления в гильдию
+            document.getElementById('join-guild-button').addEventListener('click', function() {
+                if (gameData.player.guild) {
+                    showModal('Покинуть гильдию', 'Вы уверены, что хотите покинуть гильдию?', () => {
+                        gameData.player.guild = null;
+                        showNotification('Вы покинули гильдию!', 'success');
+                        updateGuildUI();
+                        saveGameData();
+                    });
+                } else {
+                    joinGuild();
+                }
+            });
+            
+            // Обработчики админ панели
+            document.getElementById('add-gold-button').addEventListener('click', addGold);
+            document.getElementById('add-exp-button').addEventListener('click', addExp);
+            document.getElementById('set-level-button').addEventListener('click', setLevel);
+            document.getElementById('add-item-button').addEventListener('click', addItem);
+            document.getElementById('reset-game-button').addEventListener('click', resetGame);
+            
+            // Обновление кд каждую секунду
+            setInterval(updateCooldowns, 1000);
+            
+            // Показ админ панели только в режиме разработки
+            if (!tg.initDataUnsafe.user) {
+                gameData.settings.adminMode = true;
+            }
+            
+            if (!gameData.settings.adminMode) {
+                document.getElementById('admin-tab').style.display = 'none';
+                // Удаляем вкладку админа из навигации
+                document.querySelector('[data-tab="admin"]').style.display = 'none';
+            }
+        }
+
+        // Запуск игры при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
